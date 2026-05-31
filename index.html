@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Mobile</title>
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0a0a0a;
+color:white;
+}
+.langPage{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+.langPage button{
+width:230px;
+padding:15px;
+margin:10px;
+font-size:18px;
+border:none;
+border-radius:10px;
+background:#7a00ff;
+color:white;
+box-shadow:0 0 10px #7a00ff;
+}
+.header{
+background:black;
+text-align:center;
+padding:18px;
+font-size:22px;
+color:#c084ff;
+box-shadow:0 0 15px #7a00ff;
+}
+.container{
+max-width:520px;
+margin:auto;
+padding:10px;
+}
+.phone{
+background:#111;
+border-radius:12px;
+padding:15px;
+margin-bottom:15px;
+box-shadow:0 0 12px #7a00ff;
+}
+.price{
+color:#c084ff;
+font-weight:bold;
+}
+.colors span{
+display:inline-block;
+width:24px;
+height:24px;
+border-radius:50%;
+margin:4px;
+border:2px solid white;
+cursor:pointer;
+}
+.colors span.selected{
+border:3px solid #7a00ff;
+}
+button{
+background:#7a00ff;
+border:none;
+padding:10px;
+border-radius:8px;
+color:white;
+width:100%;
+margin-top:10px;
+}
+.popup{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.7);
+justify-content:center;
+align-items:center;
+}
+.popup-box{
+background:#111;
+padding:20px;
+border-radius:10px;
+width:90%;
+max-width:400px;
+box-shadow:0 0 15px #7a00ff;
+}
+.bank{
+background:#222;
+padding:10px;
+border-radius:6px;
+margin-bottom:10px;
+font-size:14px;
+}
+.popup input{
+width:100%;
+padding:10px;
+margin:6px 0;
+border-radius:6px;
+border:none;
+}
+.close{
+float:right;
+cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<!-- LANGUAGE PAGE -->
+<div id="langPage" class="langPage">
+<h2>Select Language</h2>
+<button onclick="start('en')">English</button>
+<button onclick="start('si')">සිංහල</button>
+<button onclick="start('ta')">தமிழ்</button>
+</div>
+
+<!-- STORE -->
+<div id="store" style="display:none">
+<div class="header">Royal Mobile</div>
+<div class="container" id="phoneList"></div>
+</div>
+
+<!-- POPUP -->
+<div id="orderPopup" class="popup">
+<div class="popup-box">
+<span class="close" onclick="closePopup()">✖</span>
+<h3 id="popupTitle">Complete Your Order</h3>
+<div class="bank" id="paymentDetails">
+Deposit money to bank or eZ Cash and send details.<br><br>
+🏦 COMMERCIAL BANK<br>
+ACCOUNT NUMBER - 8012124820<br>
+NAME - DEVI D.I<br>
+BRANCH - JAFFNA<br><br>
+📱 eZ Cash - 0773624525
+</div>
+<input id="name" placeholder="Name">
+<input id="phone" placeholder="Phone">
+<input id="address" placeholder="Address">
+<input id="town" placeholder="Town">
+<button onclick="sendOrder()" id="sendBtn">Send WhatsApp Order</button>
+</div>
+</div>
+
+<script>
+let currentLang="en"; // default language
+
+// translations for popup fields
+const translations={
+  en:{
+    popupTitle:"Complete Your Order",
+    paymentDetails:"Deposit money to bank or eZ Cash and send details.<br><br>🏦 COMMERCIAL BANK<br>ACCOUNT NUMBER - 8012124820<br>NAME - DEVI D.I<br>BRANCH - JAFFNA<br><br>📱 eZ Cash - 0773624525",
+    placeholders:["Name","Phone","Address","Town"],
+    button:"Send WhatsApp Order"
+  },
+  si:{
+    popupTitle:"ඔබේ ඇණවුම සම්පූර්ණ කරන්න",
+    paymentDetails:"බැංකුවට හෝ eZ Cash වෙත මුදල් තැන්පත් කර විස්තර යවන්න.<br><br>🏦 කොමර්ෂල් බැංකුව<br>ගිණුම් අංකය - 8012124820<br>නම - DEVI D.I<br>ශාඛාව - JAFFNA<br><br>📱 eZ Cash - 0773624525",
+    placeholders:["නම","දුරකථන","ලිපිනය","නගරය"],
+    button:"WhatsApp ඇණවුම යවන්න"
+  },
+  ta:{
+    popupTitle:"உங்கள் ஆர்டரை முடிக்கவும்",
+    paymentDetails:"வங்கி அல்லது eZ Cash-க்கு பணம் செலுத்தி விவரங்களை அனுப்பவும்.<br><br>🏦 காமர்ஷியல் வங்கி<br>கணக்கு எண் - 8012124820<br>பெயர் - DEVI D.I<br>கிளை - JAFFNA<br><br>📱 eZ Cash - 0773624525",
+    placeholders:["பெயர்","தொலைபேசி","முகவரி","நகரம்"],
+    button:"WhatsApp ஆர்டர் அனுப்பு"
+  }
+}
+
+function start(lang){
+  currentLang=lang
+  document.getElementById("langPage").style.display="none"
+  document.getElementById("store").style.display="block"
+}
+
+// Phones and colors (same as your code)
+let phones=[["iPhone 5",5000,"5"],["iPhone 5C",5500,"5"],["iPhone 5S",5800,"5"],
+["iPhone 6",6000,"6"],["iPhone 6 Plus",7000,"6"],["iPhone 6S",6500,"6"],["iPhone 6S Plus",7500,"6"],
+["iPhone 7",8000,"7"],["iPhone 7 Plus",16000,"7"],
+["iPhone 8",14000,"8"],["iPhone 8 Plus",20000,"8"],
+["iPhone X",36000,"x"],["iPhone XR",39500,"x"],["iPhone XS",41800,"x"],["iPhone XS Max",48000,"x"],
+["iPhone 11",50000,"11"],["iPhone 11 Pro",58000,"11"],["iPhone 11 Pro Max",64000,"11"],
+["iPhone 12 Mini",60000,"12"],["iPhone 12",65000,"12"],["iPhone 12 Pro",74000,"12"],["iPhone 12 Pro Max",88000,"12"],
+["iPhone 13 Mini",84000,"13"],["iPhone 13",105000,"13"],["iPhone 13 Pro",115000,"13"],["iPhone 13 Pro Max",125000,"13"],
+["iPhone 14",134000,"14"],["iPhone 14 Plus",136000,"14"],["iPhone 14 Pro",148000,"14"],["iPhone 14 Pro Max",160000,"14"],
+["iPhone 15",160000,"15"],["iPhone 15 Plus",168000,"15"],["iPhone 15 Pro",180000,"15"],["iPhone 15 Pro Max",188000,"15"]
+]
+
+let colors={
+"5":["white","black","orange"],
+"6":["white","black","orange"],
+"7":["white","black","orange","red"],
+"8":["black","white","orange","red"],
+"x":["black","white","orange"],
+"11":["black","white","yellow","blue","red"],
+"12":["black","white","yellow","blue","red"],
+"13":["black","white","yellow","blue","red"],
+"14":["black","white"],
+"15":["black","white"]
+}
+
+let selectedPhone=""
+let selectedColor="black"
+let qty=1
+
+// render phone list
+let html=""
+phones.forEach((p,i)=>{
+    let cHTML=""
+    colors[p[2]].forEach(c=>{
+        cHTML+=`<span style="background:${c}" onclick="selectColor('${c}',this)"></span>`
+    })
+    html+=`
+    <div class="phone">
+        <div>${p[0]}</div>
+        <div class="price">Rs.${p[1]}</div>
+        <div class="colors">${cHTML}</div>
+        <input type="number" value="1" min="1" id="q${i}">
+        <button onclick="orderPhone('${p[0]}','q${i}')">Order</button>
+    </div>
+    `
+})
+document.getElementById("phoneList").innerHTML=html
+
+function selectColor(c,el){
+    selectedColor=c
+    let spans=el.parentElement.querySelectorAll("span")
+    spans.forEach(s=>s.classList.remove("selected"))
+    el.classList.add("selected")
+}
+
+function orderPhone(name,id){
+    selectedPhone=name
+    qty=document.getElementById(id).value
+    // update popup language
+    document.getElementById("popupTitle").innerHTML=translations[currentLang].popupTitle
+    document.getElementById("paymentDetails").innerHTML=translations[currentLang].paymentDetails
+    let inputs=document.querySelectorAll("#orderPopup input")
+    inputs.forEach((inp,i)=> inp.placeholder=translations[currentLang].placeholders[i])
+    document.getElementById("sendBtn").innerHTML=translations[currentLang].button
+
+    document.getElementById("orderPopup").style.display="flex"
+}
+
+function closePopup(){
+    document.getElementById("orderPopup").style.display="none"
+}
+
+function sendOrder(){
+    let name=document.getElementById("name").value
+    let phone=document.getElementById("phone").value
+    let address=document.getElementById("address").value
+    let town=document.getElementById("town").value
+
+    let message="📱 *ROYAL MOBILE ORDER* %0A"+
+    "📦 Phone : "+selectedPhone+
+    "%0A🎨 Color : "+selectedColor+
+    "%0A🔢 Qty : "+qty+
+    "%0A%0A👤 Name : "+name+
+    "%0A📞 Phone : "+phone+
+    "%0A🏠 Address : "+address+
+    "%0A📍 Town : "+town+
+    "%0A%0A💳 Payment Details"+
+    "%0A🏦 Bank : Commercial Bank"+
+    "%0A🔢 Account Number : 8012124820"+
+    "%0A👤 Account Name : DEVI D.I"+
+    "%0A📍 Branch : Jaffna"+
+    "%0A📱 eZ Cash : 0773624525";
+
+    let waNumber="94773624525"; // Sri Lanka number in international format
+    window.open("https://wa.me/"+waNumber+"?text="+message, "_blank");
+}
+</script>
+</body>
+</html>
